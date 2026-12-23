@@ -1,42 +1,35 @@
 # BusNow roadmap
 
-BusNow is a mobile-friendly Karachi bus tracking web app for passengers, drivers
-and admins. Theme: red `#C8102E` and blue `#0B4F9C` on white. All seeded data and
-simulated buses are labelled **DEMO**; stop locations are approximate. There is
-no official Karachi tracking API, so none is invented, and ETAs show
-"unavailable" until reliable data exists.
+BusNow is a mobile-friendly Karachi bus tracking prototype for passengers, drivers, and admins. The product keeps its red `#C8102E`, blue `#0B4F9C`, dark `#14213D`, amber `#FFB703`, and white theme. Seeded routes and stops are approximate, labelled **DEMO** and **Unverified route**, and ETA remains **unavailable** until reliable data exists. Supabase is the only backend: Postgres, Auth, Realtime, and Row Level Security.
 
-## Milestone 1 — Passenger app and map ✅ (built, awaiting review)
-- Home: From/To stop search, route list, live map preview, report entry point.
-- Search results: direct routes and one-change journeys.
-- Route detail: Leaflet/OpenStreetMap map, coloured line, stop timeline, direction toggle, approaching DEMO buses.
-- Full-screen live map with route filter and bus details.
-- Favourites (routes and stops) and problem reports, both stored on the device for now.
-- Data: `src/data/demo-network.ts` (routes/stops) and `src/data/demo-buses.ts` (clock-based simulation).
+## Phase 1 — Database, RLS, seed, and login
+- Supabase tables: profiles, buses, routes, stops, route_stops, trips, locations, favourites, and reports.
+- RLS on every table with guest passenger reads limited to public network data and active trip positions.
+- Driver writes limited to the driver's own assigned trips and positions.
+- Admin-only network/report/profile management.
+- Demo seed data with `is_demo` and `unverified` flags.
+- Email/password login and signup; new users are passengers.
+- Protected `/driver` and `/admin` screens.
+- Passenger network data reads from Supabase and falls back to bundled demo data when unavailable.
 
-## Milestone 2 — Database and network API
-- Netlify Database (Postgres + Drizzle) tables: routes, stops, route_stops (ordered), buses, drivers, trips, positions, reports.
-- Seed the three DEMO routes (R9, R2, Green Line) with `is_demo` flags.
-- Server routes to read routes/stops; passenger screens load from them instead of the fixtures file.
+## Phase 2 — Driver, admin, and live positions
+- Driver sees the assigned bus and route, starts/ends one active trip, shares browser GPS only during an active trip, and sees a sharing indicator.
+- GPS is sent every 5–10 seconds during a trip, with wake-lock support and a screen-lock warning.
+- Admin CRUD for buses, routes, stops, and stop order; driver assignment; active-trip controls.
+- Passenger positions update through Supabase Realtime.
 
-## Milestone 3 — Live positions feed
-- `GET /api/positions?route=` returning the latest position per active trip (real driver GPS) plus DEMO simulated buses, each clearly flagged.
-- Passenger hook (`useLiveBuses`) polls this endpoint every few seconds.
-- Stale-position handling (hide/grey buses not updated recently). ETA stays "unavailable".
+## Phase 3 — Reports and trust labels
+- Report form with all safety/service categories, database validation, offline queue, and “Waiting to send”.
+- Admin report workflow: New, In review, Resolved.
+- DEMO, LIVE, STALE, and OFFLINE badges with last update times. ETA remains unavailable without reliable data.
 
-## Milestone 4 — Login (Netlify Identity) and roles
-- Enable Netlify Identity; roles `driver` and `admin`.
-- Login page and protected `/driver` and `/admin` areas; server-side role checks on every write.
+## Phase 4 — Map language, offline, and PWA
+- English/Urdu map toggle with remembered preference.
+- OpenFreeMap vector tiles through MapLibre GL Leaflet, with the current raster map as a WebGL fallback.
+- PWA shell, route/stop cache, offline saved-time label, no bulk map tile downloads, and low-data mode.
+- Clear location-permission and weak-signal recovery guidance.
 
-## Milestone 5 — Driver app
-- Driver login, choose assigned bus/route, Start Trip / End Trip.
-- Browser geolocation shared **only while a trip is active**, posted every ~10 s; stops immediately on End Trip or when the page closes.
-- Clear on-screen indicator while location is being shared.
-
-## Milestone 6 — Admin console
-- CRUD for buses, routes, stops (map pin placement) and drivers (invite + assign role).
-- Reports inbox with status (new / in review / resolved).
-- Passenger problem reports and favourites move from device storage to the database (favourites optional, for signed-in passengers).
-
-## Milestone 7 — Polish
-- PWA install + offline route/stop cache, Urdu language option, accessibility pass, rate limiting on report submissions.
+## Phase 5 — Partners, impact, and feasibility
+- `/partners` with fictional sponsored labels, opt-in pass alerts, and admin-only operator enquiries.
+- Impact card with real non-demo counts, editable estimate assumptions, and admin unit economics.
+- `/how-it-works` covering the problem, target segment, channels, revenue, risks, mitigations, and simple passenger/driver/admin flows.

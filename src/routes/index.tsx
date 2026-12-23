@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useNetworkData } from '@/hooks/use-network-data'
 
 export const Route = createFileRoute('/')({
@@ -57,6 +57,3 @@ function HomePage() {
   )
 }
 
-function createFileRoute(path: '/') {
-  return { path, component: HomePage }
-}

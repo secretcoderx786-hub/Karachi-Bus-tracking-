@@ -4,18 +4,18 @@ This document describes the project for developers and AI agents working on this
 
 ## Project Overview
 
-**BusNow** — a mobile-friendly Karachi bus tracking app (passenger, driver, admin). Milestone 1 (passenger screens + map) is built; continue from the roadmap in [PLAN.md](PLAN.md).
+**BusNow** — a mobile-friendly Karachi bus tracking app (passenger, driver, admin). Phase 1 (Supabase database, RLS, seed data, login, and protected role screens) is built; continue from the roadmap in [PLAN.md](PLAN.md).
 
 ### BusNow specifics
 - Brand: red `#C8102E` (`primary`, `brand-red`) and blue `#0B4F9C` (`secondary`, `brand-blue`) on white; font Plus Jakarta Sans.
 - **Everything is DEMO.** Label all seeded data and simulated buses "DEMO". Stop locations are approximate. Never invent an official tracking API. ETA must render "unavailable" (`EtaUnavailable`) unless reliable data exists.
-- Stub data lives in exactly two modules so it can be swapped for Netlify Database later:
-  - `src/data/demo-network.ts` — routes, stops (ordered `stopIds`), helpers.
-  - `src/data/demo-buses.ts` — clock-based bus simulation (every client sees the same positions).
+- Stub data lives in the bundled demo module as the fallback when Supabase is unavailable:
+  - `src/data/demo-network.ts` — routes and stops used only for safe fallback display.
+  - Supabase is the source of stored routes, stops, users, trips, locations, favourites, and reports.
 - `src/hooks/use-live-buses.ts` is the single live-feed entry point; replace its body with polling a positions endpoint.
-- Favourites and reports use `localStorage` via `src/hooks/use-local-list.ts` (read after mount only). Reports move to the database in a later milestone.
+- Favourites and reports are stored in Supabase with RLS; offline report queuing is planned for Phase 3.
 - `src/components/bus-map.tsx` imports Leaflet dynamically in `useEffect` (Leaflet needs `window`; SSR would crash). Leaflet CSS is imported in `__root.tsx`. Stops are `circleMarker`s and buses `divIcon`s, so no default marker images are needed. The map container uses `isolate` so Leaflet's z-indexes don't cover the sticky header/bottom nav (z-1000).
-- Routes: `/` home, `/search?from&to`, `/routes/$routeId`, `/map?route=`, `/favourites`, `/report?route=`. Journey finding (direct + one change) is in `src/lib/journeys.ts`.
+- Current routes: `/` home, `/login`, `/driver`, and `/admin`. Passenger search, maps, reports, and favourites are planned in later phases.
 - App chrome (header, mobile bottom nav, footer) is `src/components/app-shell.tsx`.
 
 ### Tech Stack

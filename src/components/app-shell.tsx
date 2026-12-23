@@ -1,7 +1,8 @@
 import { Link, useLocation } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useAuth } from '@/lib/auth'
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }) {
   const { role, session, signOut } = useAuth()
   const location = useLocation()
 
